@@ -35,7 +35,9 @@ No prior SRE experience is needed. If you know what a website, an API and a serv
  
 | Module | Topic | Status |
 |---|---|---|
-| 01 | [SLIs, SLOs and Incident Management](SLI_SLO_Incident_Management_Lecture_Note.md) | Available |
+| 01 | [SLIs, SLOs and Error Budgets](01%20-Concept/01%20-%20SLO-SLI.md) | Concept note |
+| 02 | [Incident Management for SREs](01%20-Concept/02%20-%20Incident-Mgt.md) | Concept note |
+| 02 | [Incident Management Lab: ShopSneakers Login](02%20-%20Incident%20management/README.md) | Hands-on lab (deploy to Vercel) |
  
 More modules will be added as the guide grows.
  

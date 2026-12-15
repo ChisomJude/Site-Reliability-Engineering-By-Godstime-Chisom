@@ -1,0 +1,19 @@
+{
+  "name": "shopsneakers-incident-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShopSneakers login app for practising SRE incident management. Training app only.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "traffic": "node scripts/traffic.js",
+    "reset": "node scripts/reset.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

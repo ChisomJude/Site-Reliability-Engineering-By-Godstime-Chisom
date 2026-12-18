@@ -73,6 +73,11 @@ app.get('/', (req, res) => {
   res.type('html').send(views.loginPage());
 });
 
+// Public training guide so students can inspect the active exercise before logging in.
+app.get('/training', (req, res) => {
+  res.type('html').send(views.trainingPage());
+});
+
 app.post('/api/login', async (req, res) => {
   const email = String(req.body.email || '').trim();
   const password = String(req.body.password || '');

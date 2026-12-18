@@ -29,6 +29,27 @@ const styles = `
   .product p { margin: 0 0 10px; color: #a1a1aa; font-size: 13px; }
   .price { color: #f5b301; font-weight: 700; }
   .link-btn { background: none; border: 1px solid #3f3f46; color: #f4f4f5; width: auto; padding: 8px 14px; font-weight: 500; }
+  a { color: #f5c542; }
+  .nav { display: flex; align-items: center; gap: 16px; }
+  .nav a { color: #f4f4f5; font-size: 14px; }
+  .training { width: 100%; max-width: 1000px; }
+  .training h1 { font-size: 32px; margin-bottom: 8px; }
+  .training p { color: #c4c4cc; line-height: 1.6; }
+  .banner { background: #292313; border: 1px solid #66501a; padding: 16px 20px; border-radius: 12px; margin: 20px 0; }
+  .cases { display: grid; gap: 16px; }
+  .case { background: #18181b; border: 1px solid #303036; border-radius: 14px; padding: 20px; }
+  .case.active { border-color: #f5b301; box-shadow: 0 0 0 1px #f5b301; }
+  .case h2 { margin: 0 0 8px; font-size: 20px; }
+  .case h3 { margin: 18px 0 6px; font-size: 14px; color: #f5c542; }
+  .case p { margin: 6px 0; }
+  .case ul, .case ol { color: #d4d4d8; line-height: 1.7; padding-left: 22px; }
+  .tag { display: inline-block; border-radius: 999px; padding: 4px 10px; background: #29292e; color: #ddd; font-size: 12px; margin-bottom: 8px; }
+  .tag.active { background: #f5b301; color: #111; font-weight: 700; }
+  .case details { margin-top: 14px; border-top: 1px solid #333; padding-top: 12px; }
+  .case summary { color: #f5c542; cursor: pointer; font-weight: 700; }
+  .endpoint { display: inline-block; font-family: ui-monospace, monospace; background: #101014; padding: 5px 8px; border-radius: 6px; }
+  .actions { display: flex; gap: 16px; flex-wrap: wrap; margin: 18px 0; }
+  @media (max-width: 600px) { header { padding: 16px; } .training h1 { font-size: 26px; } .case { padding: 16px; } }
 `;
 
 function layout(title, body, headerRight = '') {
@@ -41,7 +62,7 @@ function layout(title, body, headerRight = '') {
   <style>${styles}</style>
 </head>
 <body>
-  <header><div class="brand">Shop<span>Sneakers</span></div>${headerRight}</header>
+  <header><div class="brand">Shop<span>Sneakers</span></div><div class="nav"><a href="/training">Incident training</a>${headerRight}</div></header>
   ${body}
   <footer>Training app for the SRE Beginner's Guide. Not a real store. Release ${escape(config.version)}</footer>
 </body>
@@ -119,4 +140,71 @@ function accountPage(name, products) {
   );
 }
 
-module.exports = { loginPage, accountPage };
+const incidentCases = [
+  {
+    version: '1.1.0', title: 'Login outage: database connection leak', release: 'Failed login tracking',
+    impact: 'After several incorrect-password attempts, new logins time out. Even valid credentials stop working once the connection pool is exhausted.',
+    reproduce: 'Submit five incorrect passwords, then try a valid login. Check /health and /metrics as the pool fills.',
+    signals: ['/health returns unhealthy with in_use: 5 and idle: 0', '/metrics shows login 503 errors and high latency', 'Logs show db.pool.acquire_timeout after the pool fills'],
+    cause: 'The failed-login tracking branch returns a response without releasing its database connection.',
+    mitigation: 'Roll back APP_VERSION to 1.0.0 and redeploy. A fresh serverless instance may temporarily clear the pool, but that does not fix the leak.',
+    fix: 'Release the connection on every code path. Use try/finally around acquired connections so early returns cannot leak them. Add a repeated-failed-login check and a pool saturation alert.',
+  },
+  {
+    version: '1.2.0', title: 'Slow logins: full table scan', release: 'Case-insensitive email lookup',
+    impact: 'Logins still succeed, but take several seconds because each lookup scans the users table.',
+    reproduce: 'Try a login and compare response times with /metrics. Check the slow-query log entry and its query plan.',
+    signals: ['/health stays green', '/metrics shows poor fast-login percentage and high p95 latency', 'Logs show db.query.slow with query_plan: SCAN users'],
+    cause: 'Applying lower() to the email column prevents SQLite from using the existing index.',
+    mitigation: 'Roll back APP_VERSION to 1.0.0 and redeploy.',
+    fix: 'Normalize email addresses when saving them and lowercase the submitted address before an indexed equality lookup, or create an expression index on lower(email).',
+  },
+  {
+    version: '1.3.0', title: 'Login outage: missing database migration', release: 'New customers table',
+    impact: 'Every login fails quickly with a server error, while the basic database health check remains green.',
+    reproduce: 'Submit a valid login, then compare /health with /metrics and inspect the login.error log entry.',
+    signals: ['/health returns ok because the database connection works', '/metrics shows login 500 errors', 'Logs show login.error with “no such table: customers”'],
+    cause: 'The app reads from the customers table before the migration has created it.',
+    mitigation: 'Roll back APP_VERSION to 1.0.0 and redeploy, or set RUN_MIGRATIONS=true and redeploy to apply the migration.',
+    fix: 'Run database migrations before routing traffic to the new code. Make schema changes backward compatible so code and schema can be deployed safely in stages.',
+  },
+];
+
+function trainingPage() {
+  const currentCase = incidentCases.find((item) => item.version === config.version);
+  const status = currentCase
+    ? `<strong>Active exercise: ${escape(currentCase.version)} — ${escape(currentCase.title)}</strong><br>${escape(currentCase.impact)}`
+    : '<strong>Healthy baseline: 1.0.0</strong><br>No incident is active. Ask the instructor to select an incident release in Vercel project settings and redeploy.';
+  const caseCards = incidentCases.map((item) => {
+    const active = item.version === config.version;
+    return `<article class="case${active ? ' active' : ''}">
+      <span class="tag${active ? ' active' : ''}">${active ? 'CURRENT RELEASE' : 'CASE ' + escape(item.version)}</span>
+      <h2>${escape(item.title)}</h2>
+      <p><strong>Release:</strong> ${escape(item.release)}</p>
+      <h3>Incident case</h3><p>${escape(item.impact)}</p>
+      <h3>Try this</h3><p>${escape(item.reproduce)}</p>
+      <h3>Signals to investigate</h3><ul>${item.signals.map((signal) => `<li>${escape(signal)}</li>`).join('')}</ul>
+      <details><summary>Reveal diagnosis and fix</summary>
+        <h3>Root cause</h3><p>${escape(item.cause)}</p>
+        <h3>Mitigation</h3><p>${escape(item.mitigation)}</p>
+        <h3>Permanent fix</h3><p>${escape(item.fix)}</p>
+      </details>
+    </article>`;
+  }).join('');
+
+  return layout('Incident training', `<main><div class="training">
+    <h1>Incident training center</h1>
+    <p>Work the incident like an on-call engineer: detect the impact, gather evidence, identify the cause, mitigate, then verify recovery.</p>
+    <div class="banner">${status}</div>
+    <div class="actions"><a class="endpoint" href="/health">Health check: /health</a><a class="endpoint" href="/metrics">Login SLIs: /metrics</a><a class="endpoint" href="/logs">Protected logs: /logs (token required)</a></div>
+    <section class="case"><h2>Student investigation steps</h2>
+      <ol><li>Record the active release shown in the page footer and the symptoms you observe.</li><li>Check <a href="/health">/health</a> and <a href="/metrics">/metrics</a>.</li><li>Reproduce the problem using the active case and find matching events in the Vercel runtime logs.</li><li>Write down impact, timeline, evidence, mitigation, and a prevention action before revealing the fix.</li><li>After the instructor changes the release and redeploys, repeat the checks to verify recovery.</li></ol>
+      <p>To run a different exercise, the instructor changes <code>APP_VERSION</code> to <code>1.1.0</code>, <code>1.2.0</code>, or <code>1.3.0</code> in Vercel Environment Variables, then redeploys.</p>
+      <p>On Vercel, metrics and local log files belong to individual serverless instances and may reset. Use the Vercel Logs view if an instance's <code>/logs</code> output is incomplete.</p>
+    </section>
+    <h2 style="margin-top:28px">Incident cases and fixes</h2>
+    <div class="cases">${caseCards}</div>
+  </div></main>`);
+}
+
+module.exports = { loginPage, accountPage, trainingPage };

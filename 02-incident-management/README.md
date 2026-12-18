@@ -56,6 +56,7 @@ Browser ──> /api/login ──> connection pool (5 connections) ──> SQLit
 | URL | What it shows |
 |---|---|
 | `/` | Login page |
+| `/training` | In-app incident cases, investigation steps, and fixes |
 | `/account` | Page you land on after a successful login |
 | `/health` | Health check: can the app get a database connection? |
 | `/metrics` | Login SLIs: availability, latency percentiles, SLO met or not |

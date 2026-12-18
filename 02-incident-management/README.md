@@ -13,12 +13,10 @@ A hands-on lab for practising incident management. You deploy a small e-commerce
 ## What Is in This Folder
 
 ```
-02 - Incident management/
+02-incident-management/
 ├── README.md            <- you are here
 └── app/
     ├── server.js        <- local entry point (npm start)
-    ├── api/index.js     <- Vercel entry point
-    ├── vercel.json      <- sends every request to the app
     ├── .env.example     <- settings you can change
     ├── src/
     │   ├── app.js       <- routes: login page, /api/login, /health, /metrics, /logs
@@ -68,7 +66,7 @@ Browser ──> /api/login ──> connection pool (5 connections) ──> SQLit
 ## Part 1: Run It Locally
 
 ```bash
-cd "02 - Incident management/app"
+cd "02-incident-management/app"
 npm install
 npm start
 ```
@@ -78,7 +76,7 @@ Open http://localhost:3000 and sign in with one of the test accounts.
 In a second terminal, watch the logs live:
 
 ```bash
-cd "02 - Incident management/app"
+cd "02-incident-management/app"
 tail -f logs/app.log
 ```
 
@@ -105,8 +103,8 @@ This is the **healthy baseline** (release 1.0.0). Note what normal looks like: s
 
 1. Push this repo to your GitHub account (or fork it).
 2. In Vercel, click **Add New > Project** and import the repo.
-3. Set **Root Directory** to `02 - Incident management/app`.
-4. Framework preset: **Other**. Leave the build settings empty.
+3. Set **Root Directory** to `02-incident-management/app`.
+4. Framework preset: **Express**. Leave the build settings empty. Vercel detects `src/app.js` as the Express app entry point.
 5. Under **Environment Variables**, add:
 
    | Name | Value |
@@ -120,7 +118,7 @@ This is the **healthy baseline** (release 1.0.0). Note what normal looks like: s
 ### Option B: Vercel CLI
 
 ```bash
-cd "02 - Incident management/app"
+cd "02-incident-management/app"
 npx vercel login
 npx vercel                      # first deploy, answer the setup questions
 npx vercel env add APP_VERSION production       # enter 1.0.0

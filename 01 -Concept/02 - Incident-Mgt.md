@@ -3,7 +3,7 @@
 **Level:** Beginner
 **Duration:** About 90 minutes (60 minutes teaching, 30 minutes discussion and quiz)
 **Prerequisites:** [01 - SLO-SLI.md](01%20-%20SLO-SLI.md) (SLIs, SLOs and error budgets)
-**Hands-on lab:** [02 - Incident management](../02%20-%20Incident%20management/README.md)
+**Hands-on lab:** [02 - Incident management](../02-incident-management/README.md)
 
 ---
 

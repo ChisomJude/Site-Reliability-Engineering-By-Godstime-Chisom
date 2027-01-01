@@ -1,0 +1,10 @@
+# Copy this file to terraform.tfvars and change what you need.
+# terraform.tfvars is ignored by git.
+
+region          = "eu-west-2"
+project_name    = "sre-lab"
+instance_type   = "t3.micro"
+public_key_path = "~/.ssh/sre-lab.pub"
+
+# Leave empty to allow SSH only from your current IP.
+allowed_ssh_cidr = ""

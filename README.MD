@@ -37,7 +37,9 @@ No prior SRE experience is needed. If you know what a website, an API and a serv
 |---|---|---|
 | 01 | [SLIs, SLOs and Error Budgets](01%20-Concept/01%20-%20SLO-SLI.md) | Concept note |
 | 02 | [Incident Management for SREs](01%20-Concept/02%20-%20Incident-Mgt.md) | Concept note |
-| 02 | [Incident Management Lab: ShopSneakers Login](02%20-%20Incident%20management/README.md) | Hands-on lab (deploy to Vercel) |
+| 02 | [Incident Management Lab: ShopSneakers Login](02-incident-management/README.md) | Hands-on lab (deploy to Vercel) |
+| 03 | [Infrastructure as Code: Terraform and Ansible](01%20-Concept/03%20-%20Terraform-Ansible.md) | Concept note |
+| 03 | [Terraform and Ansible Lab: Build and Configure a Server](03-terraform-ansible/README.md) | Hands-on lab (AWS or Azure) |
  
 More modules will be added as the guide grows.
  

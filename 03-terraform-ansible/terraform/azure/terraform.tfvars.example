@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and change what you need.
+# terraform.tfvars is ignored by git.
+
+location        = "uksouth"
+project_name    = "sre-lab"
+vm_size         = "Standard_B1s"
+admin_username  = "azureuser"
+public_key_path = "~/.ssh/sre-lab.pub"
+
+# Leave empty to allow SSH only from your current IP.
+allowed_ssh_cidr = ""

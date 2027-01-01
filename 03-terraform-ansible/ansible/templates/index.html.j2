@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_title }}</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f0f10; color: #f4f4f5; font-family: system-ui, sans-serif; }
+    .card { max-width: 520px; padding: 40px; border: 1px solid #27272a; border-radius: 16px; background: #18181b; text-align: center; }
+    h1 { margin: 0 0 12px; font-size: 32px; }
+    h1 span { color: #f5b301; }
+    p { color: #a1a1aa; line-height: 1.6; }
+    table { margin: 24px auto 0; font-size: 14px; text-align: left; border-collapse: collapse; }
+    td { padding: 4px 12px; }
+    td:first-child { color: #71717a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>&#128095; Shop<span>Sneakers</span></h1>
+    <p>{{ app_message }}</p>
+    <table>
+      <tr><td>Server</td><td>{{ ansible_hostname }}</td></tr>
+      <tr><td>OS</td><td>{{ ansible_distribution }} {{ ansible_distribution_version }}</td></tr>
+      <tr><td>Container image</td><td>{{ app_image }}</td></tr>
+    </table>
+  </div>
+</body>
+</html>

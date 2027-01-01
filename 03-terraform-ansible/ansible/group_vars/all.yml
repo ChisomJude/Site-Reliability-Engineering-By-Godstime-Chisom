@@ -1,0 +1,9 @@
+# Variables used by playbook.yml. Change these and run the playbook again.
+
+app_name: shopsneakers
+app_dir: /opt/shopsneakers
+app_port: 80
+app_image: nginx:1.27-alpine
+
+app_title: ShopSneakers
+app_message: "Deployed with Terraform and configured with Ansible."

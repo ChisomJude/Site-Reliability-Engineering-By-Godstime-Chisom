@@ -1,0 +1,106 @@
+---
+# Configures a fresh Ubuntu server: installs Docker, then runs a small web app in a container.
+# Run with: ansible-playbook playbook.yml
+
+- name: Install Docker and deploy the ShopSneakers web app
+  hosts: web
+  become: true # run tasks with sudo
+  gather_facts: false
+
+  tasks:
+    # A brand new server can take a minute to accept SSH. Wait for it before doing anything.
+    - name: Wait until the server is reachable
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts about the server (OS, hostname, CPU)
+      ansible.builtin.setup:
+
+    # --- Part 1: Install Docker from Docker's official package repository ---
+
+    - name: Install packages needed to add the Docker repository
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - python3-debian
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Add the Docker package repository (and its signing key)
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: [deb]
+        uris: https://download.docker.com/linux/ubuntu
+        suites: ["{{ ansible_distribution_release }}"]
+        components: [stable]
+        architectures: ["{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"]
+        signed_by: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Install Docker Engine and the Compose plugin
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Make sure Docker is running and starts on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Let the login user run docker without sudo
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    # --- Part 2: Deploy the app ---
+
+    - name: Create the app folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ app_dir }}"
+        - "{{ app_dir }}/html"
+
+    - name: Write the web page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ app_dir }}/html/index.html"
+        mode: "0644"
+
+    - name: Write the Docker Compose file
+      ansible.builtin.template:
+        src: templates/docker-compose.yml.j2
+        dest: "{{ app_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Start the app with Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        state: present
+        pull: missing
+
+    # --- Part 3: Prove it works ---
+
+    - name: Check the website responds
+      ansible.builtin.uri:
+        url: "http://localhost:{{ app_port }}"
+        status_code: 200
+      register: site
+      retries: 5
+      delay: 3
+      until: site.status == 200
+
+    - name: Show where to open the site
+      ansible.builtin.debug:
+        msg: "Success! Open http://{{ inventory_hostname }}:{{ app_port }} in your browser."

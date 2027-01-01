@@ -1,0 +1,10 @@
+# Managed by Ansible. Changes made on the server will be overwritten.
+services:
+  web:
+    image: {{ app_image }}
+    container_name: {{ app_name }}-web
+    restart: unless-stopped
+    ports:
+      - "{{ app_port }}:80"
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
